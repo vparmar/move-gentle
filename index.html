@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Move Gentle">
+<title>Move Gentle — JIA Strength Routine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0f1c1a;--bg2:#13261f;--card:#1a2f29;--ink:#eef5ee;--muted:#8fa89b;--sage:#8fd6a8;--sage-deep:#3fae7a;--amber:#f0c674;--coral:#f08a7a;--ring:rgba(143,214,168,0.15);}
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{font-family:'Outfit',-apple-system,sans-serif;background:radial-gradient(120% 80% at 50% -10%, #1c3a30 0%, var(--bg) 55%);color:var(--ink);overflow:hidden;-webkit-font-smoothing:antialiased;user-select:none;}
+  #app{height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);max-width:520px;margin:0 auto;}
+  header{padding:18px 26px 6px;display:flex;justify-content:space-between;align-items:flex-end;}
+  .brand{font-family:'Fraunces',serif;font-weight:500;font-size:22px;letter-spacing:.3px;}
+  .brand span{color:var(--sage);}
+  .phase-tag{font-size:12px;text-transform:uppercase;letter-spacing:2px;color:var(--muted);padding-bottom:3px;}
+  .track{display:flex;gap:5px;padding:14px 26px 4px;flex-wrap:wrap;}
+  .dot{height:5px;flex:1;min-width:6px;border-radius:4px;background:var(--ring);transition:.4s;}
+  .dot.done{background:var(--sage-deep);}
+  .dot.active{background:var(--sage);box-shadow:0 0 12px var(--sage);}
+  main{flex:1;display:flex;flex-direction:column;justify-content:center;padding:8px 26px;}
+  .card{background:linear-gradient(160deg, var(--card), var(--bg2));border:1px solid rgba(143,214,168,0.12);border-radius:30px;padding:30px 26px 34px;text-align:center;box-shadow:0 24px 60px -30px rgba(0,0,0,.7);position:relative;overflow:hidden;}
+  .card::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 50% at 50% 0%, rgba(143,214,168,.08), transparent 70%);pointer-events:none;}
+  .kind{font-size:12px;letter-spacing:3px;text-transform:uppercase;color:var(--sage);margin-bottom:6px;}
+  .kind.rest{color:var(--amber);}
+  .ex-name{font-family:'Fraunces',serif;font-size:30px;line-height:1.15;font-weight:500;margin-bottom:10px;}
+  .ex-detail{color:var(--muted);font-size:15px;line-height:1.5;max-width:30ch;margin:0 auto 4px;}
+  .reps{display:inline-block;margin-top:14px;font-size:14px;color:var(--ink);background:rgba(143,214,168,.12);padding:7px 16px;border-radius:30px;border:1px solid rgba(143,214,168,.2);}
+  .ring-wrap{position:relative;width:240px;height:240px;margin:22px auto 6px;}
+  svg{transform:rotate(-90deg);width:100%;height:100%;}
+  .ring-bg{fill:none;stroke:var(--ring);stroke-width:10;}
+  .ring-fg{fill:none;stroke:var(--sage);stroke-width:10;stroke-linecap:round;transition:stroke-dashoffset 1s linear;filter:drop-shadow(0 0 6px rgba(143,214,168,.5));}
+  .ring-fg.rest{stroke:var(--amber);filter:drop-shadow(0 0 6px rgba(240,198,116,.5));}
+  .time-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+  .time-num{font-family:'Fraunces',serif;font-size:62px;font-weight:500;font-variant-numeric:tabular-nums;line-height:1;}
+  .time-lbl{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-top:8px;}
+  .next-up{font-size:13px;color:var(--muted);margin-top:18px;min-height:18px;}
+  .next-up b{color:var(--ink);font-weight:500;}
+  .controls{display:flex;align-items:center;justify-content:center;gap:16px;padding:14px 26px 24px;}
+  button{font-family:inherit;cursor:pointer;border:none;color:var(--ink);}
+  .nav{width:60px;height:60px;border-radius:50%;background:var(--card);border:1px solid rgba(143,214,168,.18);font-size:20px;display:flex;align-items:center;justify-content:center;transition:.2s;}
+  .nav:active{transform:scale(.92);}
+  .nav:disabled{opacity:.3;}
+  .play{width:88px;height:88px;border-radius:50%;background:linear-gradient(150deg,var(--sage),var(--sage-deep));color:#0f1c1a;font-size:32px;display:flex;align-items:center;justify-content:center;box-shadow:0 14px 30px -10px var(--sage-deep);transition:.2s;}
+  .play:active{transform:scale(.93);}
+  .overlay{position:absolute;inset:0;background:radial-gradient(120% 80% at 50% -10%, #1c3a30 0%, var(--bg) 60%);z-index:5;display:flex;flex-direction:column;justify-content:center;padding:40px 32px;text-align:center;animation:fade .5s ease;}
+  @keyframes fade{from{opacity:0;}to{opacity:1;}}
+  .overlay h1{font-family:'Fraunces',serif;font-size:40px;font-weight:500;line-height:1.1;margin-bottom:14px;}
+  .overlay h1 em{color:var(--sage);font-style:normal;}
+  .overlay p{color:var(--muted);font-size:15px;line-height:1.6;margin-bottom:8px;}
+  .note{background:rgba(240,198,116,.1);border:1px solid rgba(240,198,116,.25);border-radius:18px;padding:16px 18px;font-size:13.5px;color:#f3dba3;line-height:1.55;margin:22px 0;text-align:left;}
+  .note b{color:var(--amber);}
+  .big-btn{margin-top:10px;background:linear-gradient(150deg,var(--sage),var(--sage-deep));color:#0f1c1a;font-size:18px;font-weight:600;padding:18px;border-radius:20px;width:100%;box-shadow:0 14px 30px -12px var(--sage-deep);transition:.2s;}
+  .big-btn:active{transform:scale(.97);}
+  .ghost-btn{margin-top:14px;background:transparent;border:1px solid rgba(143,214,168,.25);color:var(--ink);font-size:15px;padding:14px;border-radius:18px;width:100%;}
+  .stat{display:flex;justify-content:center;gap:30px;margin:20px 0 6px;}
+  .stat div{text-align:center;}
+  .stat .n{font-family:'Fraunces',serif;font-size:34px;color:var(--sage);}
+  .stat .l{font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);}
+  .hidden{display:none !important;}
+  .pulse{animation:pulse 2s ease-in-out infinite;}
+  @keyframes pulse{0%,100%{opacity:.4;}50%{opacity:1;}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="overlay" id="startScreen">
+    <h1>Move <em>Gentle</em></h1>
+    <p>A 30-minute joint-friendly strength routine designed to be kind to your body.</p>
+    <div class="note"><b>Before you begin.</b> Move slowly with control. Mild muscle effort is good — sharp or joint pain is your signal to stop or skip. Warm up fully, especially on stiff mornings. Check with your rheumatologist or physio if anything's unsure.</div>
+    <div class="stat">
+      <div><div class="n">~30</div><div class="l">Minutes</div></div>
+      <div><div class="n" id="exCount">19</div><div class="l">Steps</div></div>
+      <div><div class="n">3</div><div class="l">Phases</div></div>
+    </div>
+    <button class="big-btn" onclick="begin()">Begin Routine</button>
+  </div>
+  <div class="overlay hidden" id="finishScreen">
+    <h1>Nicely <em>done</em></h1>
+    <p>You moved your body and built strength today. Consistency at a gentle level beats pushing hard — show up again tomorrow.</p>
+    <div class="note"><b>Cooling down counts.</b> Keep hydrated, and if any joints feel warm or extra stiff later, give them rest. That's normal information, not failure.</div>
+    <button class="big-btn" onclick="restart()">Do It Again</button>
+  </div>
+  <div id="workout" class="hidden" style="display:flex;flex-direction:column;height:100%;">
+    <header><div class="brand">Move <span>Gentle</span></div><div class="phase-tag" id="phaseTag">Warm-up</div></header>
+    <div class="track" id="track"></div>
+    <main>
+      <div class="card">
+        <div class="kind" id="kind">Exercise</div>
+        <div class="ex-name" id="exName">—</div>
+        <div class="ex-detail" id="exDetail"></div>
+        <div class="reps hidden" id="reps"></div>
+        <div class="ring-wrap">
+          <svg viewBox="0 0 240 240"><circle class="ring-bg" cx="120" cy="120" r="110"></circle><circle class="ring-fg" id="ringFg" cx="120" cy="120" r="110"></circle></svg>
+          <div class="time-center"><div class="time-num" id="timeNum">0:00</div><div class="time-lbl" id="timeLbl">Remaining</div></div>
+        </div>
+        <div class="next-up" id="nextUp"></div>
+      </div>
+    </main>
+    <div class="controls">
+      <button class="nav" id="prevBtn" onclick="prev()">&#8249;</button>
+      <button class="play" id="playBtn" onclick="toggle()">&#9654;</button>
+      <button class="nav" id="nextBtn" onclick="next()">&#8250;</button>
+    </div>
+  </div>
+</div>
+<script>
+const R=[{p:"Warm-up",kind:"Warm-up",name:"Arm circles and shoulder rolls",detail:"Slow forward then backward. Loosen the shoulders.",time:30},{p:"Warm-up",kind:"Warm-up",name:"Marching in place",detail:"Lift knees to a comfortable height, easy rhythm.",time:60},{p:"Warm-up",kind:"Warm-up",name:"Cat-Cow",detail:"On hands and knees, gently arch and round your back.",time:60},{p:"Warm-up",kind:"Warm-up",name:"Ankle and wrist circles",detail:"Roll each joint slowly in both directions.",time:60},{p:"Warm-up",kind:"Warm-up",name:"Hip circles",detail:"Hands on hips, draw slow circles each way.",time:60},{p:"Strength Round 1",kind:"Exercise",name:"Wall push-ups",detail:"Hands on a wall or counter, easier on wrists.",reps:"8-12 reps",time:45},{p:"Strength Round 1",kind:"Rest",name:"Rest and breathe",detail:"Shake it out, relax the shoulders.",time:40},{p:"Strength Round 1",kind:"Exercise",name:"Sit-to-stand squats",detail:"Rise from a chair without using hands.",reps:"10 reps",time:45},{p:"Strength Round 1",kind:"Rest",name:"Rest and breathe",detail:"Slow inhale, slow exhale.",time:40},{p:"Strength Round 1",kind:"Exercise",name:"Glute bridges",detail:"Lie on back, lift hips, squeeze, lower slowly.",reps:"10-12 reps",time:45},{p:"Strength Round 1",kind:"Rest",name:"Rest and breathe",detail:"Loosen any tight spots gently.",time:40},{p:"Strength Round 1",kind:"Exercise",name:"Bird-dog",detail:"Hands and knees, extend opposite arm and leg.",reps:"6 each side",time:50},{p:"Strength Round 1",kind:"Rest",name:"Rest and breathe",detail:"Halfway through the circuit, nice work.",time:45},{p:"Strength Round 2",kind:"Exercise",name:"Standing calf raises",detail:"Rise onto toes, lower with control.",reps:"12 reps",time:40},{p:"Strength Round 2",kind:"Rest",name:"Rest and breathe",detail:"Relax the jaw and shoulders.",time:40},{p:"Strength Round 2",kind:"Exercise",name:"Modified plank on knees",detail:"Hold a straight line, breathe steadily.",reps:"Hold 15-20s",time:30},{p:"Strength Round 2",kind:"Rest",name:"Rest and breathe",detail:"Almost there, one to go.",time:40},{p:"Strength Round 2",kind:"Exercise",name:"Towel rows",detail:"Pull arms back, squeeze shoulder blades together.",reps:"10 reps",time:45},{p:"Cool-down",kind:"Cool-down",name:"Leg stretches",detail:"Easy quad, hamstring and calf holds. No bouncing.",time:90},{p:"Cool-down",kind:"Cool-down",name:"Child pose",detail:"Sink hips back, rest, breathe into your back.",time:45},{p:"Cool-down",kind:"Cool-down",name:"Shoulder and triceps stretch",detail:"Gentle hold each side.",time:50},{p:"Cool-down",kind:"Cool-down",name:"Slow deep breathing",detail:"In through the nose, long exhale. Well done.",time:60}];
+document.getElementById('exCount').textContent=R.length;
+let i=0,remaining=R[0].time,running=false,tick=null;
+const C=2*Math.PI*110;
+const $=id=>document.getElementById(id);
+$('ringFg').style.strokeDasharray=C;
+const track=$('track');
+R.forEach(()=>{const d=document.createElement('div');d.className='dot';track.appendChild(d);});
+const dots=[...track.children];
+function fmt(s){return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
+function render(){const e=R[i];$('phaseTag').textContent=e.p;$('exName').textContent=e.name;$('exDetail').textContent=e.detail;const k=$('kind');k.textContent=e.kind;k.classList.toggle('rest',e.kind==='Rest');const reps=$('reps');if(e.reps){reps.textContent=e.reps;reps.classList.remove('hidden');}else{reps.classList.add('hidden');}$('ringFg').classList.toggle('rest',e.kind==='Rest');updateTime();dots.forEach((d,idx)=>{d.className='dot'+(idx<i?' done':idx===i?' active':'');});const nxt=R[i+1];$('nextUp').innerHTML=nxt?'Next: '+nxt.name:'Last step, finish strong';$('prevBtn').disabled=i===0;}
+function updateTime(){$('timeNum').textContent=fmt(remaining);const off=C*(1-remaining/R[i].time);$('ringFg').style.strokeDashoffset=off;}
+function toggle(){running?pause():play();}
+function play(){running=true;$('playBtn').textContent='||';$('timeLbl').classList.remove('pulse');clearInterval(tick);tick=setInterval(()=>{remaining--;if(remaining<=0){buzz();advance(true);return;}updateTime();if(remaining<=3)buzz(true);},1000);}
+function pause(){running=false;$('playBtn').textContent='>';$('timeLbl').classList.add('pulse');clearInterval(tick);}
+function advance(auto){if(i<R.length-1){i++;remaining=R[i].time;render();if(auto&&running)play();}else finish();}
+function next(){clearInterval(tick);if(i<R.length-1){i++;remaining=R[i].time;render();if(running)play();}else finish();}
+function prev(){clearInterval(tick);if(i>0){i--;remaining=R[i].time;render();if(running)play();}}
+function begin(){$('startScreen').classList.add('hidden');$('workout').classList.remove('hidden');render();}
+function finish(){pause();$('workout').classList.add('hidden');$('finishScreen').classList.remove('hidden');}
+function restart(){i=0;remaining=R[0].time;running=false;$('playBtn').textContent='>';$('finishScreen').classList.add('hidden');$('workout').classList.remove('hidden');render();}
+let actx;
+function buzz(soft){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.connect(g);g.connect(actx.destination);o.frequency.value=soft?660:520;g.gain.setValueAtTime(soft?0.05:0.12,actx.currentTime);g.gain.exponentialRampToValueAtTime(0.0001,actx.currentTime+(soft?0.12:0.4));o.start();o.stop(actx.currentTime+(soft?0.12:0.4));}catch(e){}}
+</script>
+</body>
+</html>
